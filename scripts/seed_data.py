@@ -16,12 +16,12 @@ ENC_TYPES = ["inpatient", "outpatient", "emergency", "telehealth"]
 STATUSES = ["paid", "denied", "pending"]
 
 
-def daterange(start, end):
+def daterange(start: dt.date, end: dt.date) -> dt.date:
     delta = (end - start).days
     return start + dt.timedelta(days=random.randint(0, delta))
 
 
-def main():
+def main() -> None:
     with engine.begin() as c:
         providers = [
             (pid, random.choice(SPECIALTIES), random.choice(STATES), random.randint(1, 30))
