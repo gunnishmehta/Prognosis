@@ -11,12 +11,12 @@ class AskRequest(BaseModel):
 
 
 @app.get("/health")
-def health():
+def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
 @app.post("/ask")
-def ask(req: AskRequest):
+def ask(req: AskRequest) -> dict:
     try:
         return answer(req.question)
     except PipelineError as e:
