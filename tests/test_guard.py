@@ -49,3 +49,29 @@ def test_tightens_limit_when_too_large():
 def test_keeps_limit_when_within_bounds():
     sql = validate_and_harden("SELECT * FROM providers LIMIT 10", max_limit=500)
     assert "LIMIT 10" in sql.upper()
+
+
+def test_rejects_insert():
+    with pytest.raises(UnsafeQueryError):
+        validate_and_harden("INSERT INTO providers VALUES (999, 'x', 'CA', 1)", max_limit=1000)
+
+
+def test_rejects_unparseable_sql():
+    with pytest.raises(UnsafeQueryError):
+        validate_and_harden("SELECT * FROM WHERE garbage )((*&^", max_limit=1000)
+
+
+def test_rejects_table_shadowed_via_cte():
+    with pytest.raises(UnsafeQueryError):
+        validate_and_harden(
+            "WITH claims AS (SELECT * FROM pg_user) SELECT * FROM claims",
+            max_limit=1000,
+        )
+
+
+def test_allows_valid_union_of_selects():
+    sql = validate_and_harden(
+        "SELECT provider_id FROM providers UNION SELECT patient_id FROM patients",
+        max_limit=500,
+    )
+    assert "LIMIT 500" in sql.upper()
