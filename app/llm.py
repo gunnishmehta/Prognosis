@@ -45,4 +45,4 @@ def extract_sql(raw: str) -> str:
     """Strip code fences / prose the model may add."""
     m = re.search(r"```(?:sql)?\s*(.*?)```", raw, re.DOTALL | re.IGNORECASE)
     sql = m.group(1) if m else raw
-    return sql.strip().rstrip(";").strip()
+    return sql.strip().rstrip(";")
