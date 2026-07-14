@@ -18,6 +18,14 @@ Rules:
 {schema}
 - SELECT statements only. Never write INSERT/UPDATE/DELETE/DDL.
 - Prefer explicit JOINs. Alias aggregates clearly.
+- Use PostgreSQL syntax only, never MySQL syntax. In particular:
+  - To pull a date part, use EXTRACT(YEAR FROM some_date), never YEAR(some_date).
+  - There is no AGE(date, integer) function. birth_year is a plain integer \
+column (not a date), so compute age as \
+(EXTRACT(YEAR FROM CURRENT_DATE) - birth_year), not AGE(...).
+- Text comparisons (e.g. status, encounter_type) must match the exact \
+lowercase values used in the schema/data (e.g. 'paid', 'denied', 'pending'), \
+never capitalized variants.
 - If the question cannot be answered, return: SELECT 'unanswerable' AS note;"""
 
 SUMMARY_SYSTEM = (
