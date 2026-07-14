@@ -27,7 +27,7 @@ SUMMARY_SYSTEM = (
 
 
 class PipelineError(Exception):
-    def __init__(self, stage, message):
+    def __init__(self, stage: str, message: str) -> None:
         self.stage, self.message = stage, message
         super().__init__(f"[{stage}] {message}")
 
@@ -36,7 +36,12 @@ def answer(question: str) -> dict:
     t0 = time.perf_counter()
     schema = get_schema_prompt()
 
-    gen = call_llm(SQL_SYSTEM.format(schema=schema), question)
+    try:
+        gen = call_llm(SQL_SYSTEM.format(schema=schema), question)
+    except Exception as e:
+        log_event("llm_error", question=question, stage="sql_generation", reason=str(e))
+        raise PipelineError("llm", str(e))
+
     raw_sql = extract_sql(gen.text)
 
     try:
