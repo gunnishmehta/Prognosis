@@ -1,10 +1,14 @@
+from pathlib import Path
+
 import yaml
 
 from app.pipeline import PipelineError, answer
 
+QUESTIONS_PATH = Path(__file__).parent / "test_questions.yaml"
 
-def main():
-    with open("eval/test_questions.yaml") as f:
+
+def main() -> None:
+    with open(QUESTIONS_PATH) as f:
         suite = yaml.safe_load(f)
 
     valid_pass = 0
